@@ -1,4 +1,4 @@
-import type { SayHelloOutputDto } from '../../../../../application/dtos/say-hello.output.dto';
+import type { SayHelloOutputDto } from '@modules/hello/application/dtos/say-hello.output.dto';
 
 export class HelloResponseDto {
   private constructor(

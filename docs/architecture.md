@@ -167,6 +167,17 @@ Regras adicionais:
 - Evitar dependências circulares. `forwardRef` não deve ser usado para esconder
   acoplamento entre contextos.
 
+### Aliases de importação
+
+- `@modules/*` aponta para `src/modules/*`;
+- `@shared/*` aponta para `src/shared/*`.
+
+Use aliases para atravessar camadas profundas ou acessar `shared`. Mantenha
+imports relativos para arquivos próximos, como `./dtos/...` e `../errors/...`,
+pois eles deixam a coesão local explícita. O build deve continuar usando
+`nest build`, que reescreve os aliases para caminhos relativos no `dist`; Jest
+possui mapeamentos equivalentes nas configurações unitária e E2E.
+
 ## DTOs e fronteiras
 
 Existem DTOs diferentes porque cada fronteira pode mudar por motivos diferentes:
@@ -184,6 +195,13 @@ O mapeamento explícito entre esses formatos evita que uma mudança no contrato
 HTTP ou no schema do banco contamine o núcleo da aplicação. DTOs só devem ficar
 em `shared` quando o contrato for genuinamente transversal, como paginação ou um
 envelope padronizado de resposta.
+
+Schemas Zod usados para validar body, query ou params pertencem ao DTO HTTP. O
+tipo do request deve ser inferido do schema para que validação e tipagem tenham
+uma única fonte de verdade. O `ZodValidationPipe` compartilhado executa o schema
+na borda; schemas Zod não devem entrar em `application` ou `domain`. Credenciais
+como senha são valores opacos: não transformar, normalizar ou incluir o valor
+recebido em mensagens de erro.
 
 ## Services
 
@@ -228,6 +246,36 @@ Antes de mover algo para `shared`, verificar se ele:
 - respeita a direção de dependências entre as camadas.
 
 Duplicação pequena e local é preferível a uma abstração compartilhada prematura.
+
+## Client HTTP compartilhado
+
+O `HttpClientPort` oferece um contrato neutro para requisições externas. A
+implementação atual usa Axios, mas nenhum tipo do Axios atravessa a fronteira do
+adapter. Timeout e limites de request/response são definidos na configuração da
+aplicação e podem ser sobrescritos por requisição quando necessário.
+
+Um caso de uso não deve depender do client HTTP para expressar uma integração de
+negócio. O módulo consumidor define um port específico e o adapter externo usa o
+client compartilhado:
+
+```text
+Application service
+    ↓ depende de
+Port específico do módulo (ex.: AuthProviderPort)
+    ↓ implementado por
+Adapter externo do módulo
+    ↓ usa
+HttpClientPort
+    ↓ implementado por
+AxiosHttpClientAdapter
+```
+
+A URL base e credenciais de cada provedor pertencem à configuração do módulo
+consumidor, não à configuração genérica do client. Não adicionar token de
+autorização ou retry global: isso pode enviar credenciais ao host errado ou
+repetir operações `POST` não idempotentes. Erros são normalizados sem manter o
+request original ou o `AxiosError`, evitando reter senha e tokens na cadeia de
+erros.
 
 ## Estratégia de testes
 

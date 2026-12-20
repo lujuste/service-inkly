@@ -1,5 +1,5 @@
-import { ClockPort } from '../../../../shared/application/ports/clock.port';
-import { IdGeneratorPort } from '../../../../shared/application/ports/id-generator.port';
+import { ClockPort } from '@shared/application/ports/clock.port';
+import { IdGeneratorPort } from '@shared/application/ports/id-generator.port';
 import { Greeting } from '../../domain/entities/greeting.entity';
 import { RecipientName } from '../../domain/value-objects/recipient-name.value-object';
 import type { SayHelloInputDto } from '../dtos/say-hello.input.dto';

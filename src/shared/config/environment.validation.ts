@@ -35,6 +35,19 @@ class EnvironmentVariables {
     message: 'API_PREFIX must not start or end with a slash',
   })
   API_PREFIX = 'api/v1';
+
+  @IsInt()
+  @Min(1)
+  @Max(300_000)
+  HTTP_CLIENT_TIMEOUT_MS = 10_000;
+
+  @IsInt()
+  @Min(1)
+  HTTP_CLIENT_MAX_CONTENT_LENGTH_BYTES = 10_485_760;
+
+  @IsInt()
+  @Min(1)
+  HTTP_CLIENT_MAX_BODY_LENGTH_BYTES = 10_485_760;
 }
 
 export function validateEnvironment(
