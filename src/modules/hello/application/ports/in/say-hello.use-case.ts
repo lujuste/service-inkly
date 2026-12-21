@@ -1,6 +1,6 @@
+import type { Greeting } from '@modules/hello/domain/entities/greeting.entity';
 import type { SayHelloInputDto } from '../../dtos/say-hello.input.dto';
-import type { SayHelloOutputDto } from '../../dtos/say-hello.output.dto';
 
 export abstract class SayHelloUseCase {
-  abstract execute(input: SayHelloInputDto): Promise<SayHelloOutputDto>;
+  abstract execute(input: SayHelloInputDto): Promise<Greeting>;
 }

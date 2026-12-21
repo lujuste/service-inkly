@@ -1,16 +1,21 @@
+import { Greeting } from '@modules/hello/domain/entities/greeting.entity';
+import { RecipientName } from '@modules/hello/domain/value-objects/recipient-name.value-object';
 import { HelloController } from './hello.controller';
 import { HelloQueryDto } from './dtos/hello-query.dto';
 
+function createGreeting(recipient: string): Greeting {
+  return Greeting.create({
+    id: 'hello-id',
+    recipient: RecipientName.create(recipient),
+    createdAt: new Date('2026-12-19T12:00:00.000Z'),
+  });
+}
+
 describe('HelloController', () => {
   it('passes the optional query DTO to the use case and wraps its output', async () => {
-    const output = {
-      id: 'hello-id',
-      recipient: 'Lucas',
-      message: 'Olá, Lucas!',
-      createdAt: new Date('2026-12-19T12:00:00.000Z'),
-    };
+    const greeting = createGreeting('Lucas');
     const sayHello = {
-      execute: jest.fn().mockResolvedValue(output),
+      execute: jest.fn().mockResolvedValue(greeting),
     };
     const controller = new HelloController(sayHello);
     const query: HelloQueryDto = { name: 'Lucas' };
@@ -30,14 +35,9 @@ describe('HelloController', () => {
   });
 
   it('forwards an omitted name and serializes the use case output', async () => {
-    const output = {
-      id: 'hello-id',
-      recipient: 'Mundo',
-      message: 'Olá, Mundo!',
-      createdAt: new Date('2026-12-19T12:00:00.000Z'),
-    };
+    const greeting = createGreeting('Mundo');
     const sayHello = {
-      execute: jest.fn().mockResolvedValue(output),
+      execute: jest.fn().mockResolvedValue(greeting),
     };
     const controller = new HelloController(sayHello);
 

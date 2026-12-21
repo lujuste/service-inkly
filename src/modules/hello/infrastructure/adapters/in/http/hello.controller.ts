@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { SayHelloUseCase } from '../../../../application/ports/in/say-hello.use-case';
-import { ApiResponseDto } from '../../../../../../shared/infrastructure/http/dtos/api-response.dto';
+import { SayHelloUseCase } from '@modules/hello/application/ports/in/say-hello.use-case';
+import { ApiResponseDto } from '@shared/infrastructure/http/dtos/api-response.dto';
 import { HelloQueryDto } from './dtos/hello-query.dto';
 import { HelloResponseDto } from './dtos/hello-response.dto';
 
@@ -12,8 +12,8 @@ export class HelloController {
   async sayHello(
     @Query() query: HelloQueryDto,
   ): Promise<ApiResponseDto<HelloResponseDto>> {
-    const output = await this.sayHelloUseCase.execute({ name: query.name });
+    const greeting = await this.sayHelloUseCase.execute({ name: query.name });
 
-    return ApiResponseDto.success(HelloResponseDto.from(output));
+    return ApiResponseDto.success(HelloResponseDto.from(greeting));
   }
 }

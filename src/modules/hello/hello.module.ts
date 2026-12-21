@@ -1,7 +1,7 @@
 import { Module, type Provider } from '@nestjs/common';
-import { ClockPort } from '../../shared/application/ports/clock.port';
-import { IdGeneratorPort } from '../../shared/application/ports/id-generator.port';
-import { SharedModule } from '../../shared/shared.module';
+import { ClockPort } from '@shared/application/ports/clock.port';
+import { IdGeneratorPort } from '@shared/application/ports/id-generator.port';
+import { SharedModule } from '@shared/shared.module';
 import { SayHelloUseCase } from './application/ports/in/say-hello.use-case';
 import { SayHelloService } from './application/services/say-hello.service';
 import { HelloController } from './infrastructure/adapters/in/http/hello.controller';

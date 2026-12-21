@@ -1,4 +1,4 @@
-import { normalizeWhitespace } from '../../../../shared/helpers/normalize-whitespace.helper';
+import { normalizeWhitespace } from '@shared/helpers/normalize-whitespace.helper';
 import { InvalidRecipientNameError } from '../errors/invalid-recipient-name.error';
 
 const MAX_RECIPIENT_NAME_LENGTH = 100;

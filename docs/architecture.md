@@ -67,7 +67,7 @@ em vez de funcionar apenas como contêineres de dados.
 Orquestra os casos de uso. Pode depender do domínio, mas não conhece nenhuma
 implementação de infraestrutura.
 
-- **dtos**: entradas e saídas dos casos de uso, independentes do transporte;
+- **dtos**: entradas dos casos de uso, independentes do transporte;
 - **ports/in**: contratos oferecidos pela aplicação aos adapters de entrada;
 - **ports/out**: dependências de que os casos de uso precisam, como repository,
   clock, fila, storage ou cliente externo;
@@ -78,6 +78,10 @@ Um service de aplicação deve representar uma ação de negócio, por exemplo
 `CreateUserService` ou `SayHelloService`, e implementar um port de entrada. Ele
 não deve se transformar em uma classe genérica com todos os comportamentos da
 feature.
+
+Por convenção deste projeto, um use case ou application service retorna uma
+entidade de domínio. O adapter de entrada transforma essa entidade em um DTO do
+protocolo; a entidade nunca é serializada diretamente na resposta.
 
 ### `infrastructure`
 
@@ -138,7 +142,7 @@ Port de saída (quando necessário)
     ↓
 Adapter de saída (banco, API, fila, configuração...)
     ↓ retorna dados para o caso de uso
-Application output
+Entidade de domínio
     ↓ presenter mapeia para HTTP response DTO
 HTTP response
 ```
@@ -161,11 +165,23 @@ Regras adicionais:
 - Não usar caminhos que atravessem a estrutura interna de outro módulo. Quando
   dois módulos precisarem colaborar, expor um port público ou evento.
 - Não importar um adapter concreto em um service de aplicação.
+- Não retornar response DTO a partir de use cases ou application services.
 - Não devolver entidades de domínio diretamente pelo controller.
 - Não lançar exceções HTTP no domínio ou na aplicação. A infraestrutura traduz
   erros de domínio/aplicação para o protocolo apropriado.
 - Evitar dependências circulares. `forwardRef` não deve ser usado para esconder
   acoplamento entre contextos.
+
+### Aliases de importação
+
+- `@modules/*` aponta para `src/modules/*`;
+- `@shared/*` aponta para `src/shared/*`.
+
+Use aliases para atravessar camadas profundas ou acessar `shared`. Mantenha
+imports relativos para arquivos próximos, como `./dtos/...` e `../errors/...`,
+pois eles deixam a coesão local explícita. O build deve continuar usando
+`nest build`, que reescreve os aliases para caminhos relativos no `dist`; Jest
+possui mapeamentos equivalentes nas configurações unitária e E2E.
 
 ## DTOs e fronteiras
 
@@ -184,6 +200,13 @@ O mapeamento explícito entre esses formatos evita que uma mudança no contrato
 HTTP ou no schema do banco contamine o núcleo da aplicação. DTOs só devem ficar
 em `shared` quando o contrato for genuinamente transversal, como paginação ou um
 envelope padronizado de resposta.
+
+Schemas Zod usados para validar body, query ou params pertencem ao DTO HTTP. O
+tipo do request deve ser inferido do schema para que validação e tipagem tenham
+uma única fonte de verdade. O `ZodValidationPipe` compartilhado executa o schema
+na borda; schemas Zod não devem entrar em `application` ou `domain`. Credenciais
+como senha são valores opacos: não transformar, normalizar ou incluir o valor
+recebido em mensagens de erro.
 
 ## Services
 
@@ -228,6 +251,36 @@ Antes de mover algo para `shared`, verificar se ele:
 - respeita a direção de dependências entre as camadas.
 
 Duplicação pequena e local é preferível a uma abstração compartilhada prematura.
+
+## Client HTTP compartilhado
+
+O `HttpClientPort` oferece um contrato neutro para requisições externas. A
+implementação atual usa Axios, mas nenhum tipo do Axios atravessa a fronteira do
+adapter. Timeout e limites de request/response são definidos na configuração da
+aplicação e podem ser sobrescritos por requisição quando necessário.
+
+Um caso de uso não deve depender do client HTTP para expressar uma integração de
+negócio. O módulo consumidor define um port específico e o adapter externo usa o
+client compartilhado:
+
+```text
+Application service
+    ↓ depende de
+Port específico do módulo (ex.: UserRepositoryPort)
+    ↓ implementado por
+Adapter externo do módulo
+    ↓ usa
+HttpClientPort
+    ↓ implementado por
+AxiosHttpClientAdapter
+```
+
+A URL base e credenciais de cada provedor pertencem à configuração do módulo
+consumidor, não à configuração genérica do client. Não adicionar token de
+autorização ou retry global: isso pode enviar credenciais ao host errado ou
+repetir operações `POST` não idempotentes. Erros são normalizados sem manter o
+request original ou o `AxiosError`, evitando reter senha e tokens na cadeia de
+erros.
 
 ## Estratégia de testes
 

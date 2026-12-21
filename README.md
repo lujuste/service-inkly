@@ -60,6 +60,39 @@ Exemplo de resposta:
 }
 ```
 
+## Cadastro
+
+```http
+POST /api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Lucas",
+  "email": "lucas@example.com",
+  "password": "uma-senha-segura"
+}
+```
+
+O cadastro cria uma sessão opaca e envia seu ID somente no cookie
+`inkly_session`, com `HttpOnly` e `SameSite=Lax`. A resposta JSON não expõe a
+senha, seu hash nem o ID da sessão.
+
+## Login
+
+```http
+POST /api/v1/auth/start
+Content-Type: application/json
+
+{
+  "email": "lucas@example.com",
+  "password": "uma-senha-segura"
+}
+```
+
+O login valida as credenciais e substitui o cookie `inkly_session` por uma nova
+sessão opaca. E-mail inexistente e senha incorreta produzem a mesma resposta,
+sem revelar se o usuário está cadastrado.
+
 ## Estrutura
 
 ```text

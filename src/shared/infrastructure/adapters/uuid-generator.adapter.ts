@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { IdGeneratorPort } from '../../application/ports/id-generator.port';
+import { IdGeneratorPort } from '@shared/application/ports/id-generator.port';
 
 @Injectable()
 export class UuidGeneratorAdapter implements IdGeneratorPort {
