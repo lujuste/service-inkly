@@ -6,6 +6,7 @@ interface CreateAuthenticatedSessionProps {
   readonly id: string;
   readonly user: User;
   readonly session: Session;
+  readonly token?: string;
 }
 
 export class AuthenticatedSession {
@@ -13,11 +14,16 @@ export class AuthenticatedSession {
     public readonly id: string,
     public readonly user: User,
     private readonly expirationDate: Date,
+    public readonly token: string,
   ) {}
 
   static create(props: CreateAuthenticatedSessionProps): AuthenticatedSession {
     if (props.id.trim().length === 0) {
       throw new InvalidAuthenticatedSessionError('id');
+    }
+
+    if (!props.token) {
+      throw new InvalidAuthenticatedSessionError('userId');
     }
 
     if (props.session.userId !== props.user.id) {
@@ -28,6 +34,7 @@ export class AuthenticatedSession {
       props.id,
       props.user,
       props.session.expiresAt,
+      props.token,
     );
   }
 

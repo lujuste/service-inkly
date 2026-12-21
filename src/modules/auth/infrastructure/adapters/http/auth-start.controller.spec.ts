@@ -24,9 +24,13 @@ describe('AuthController', () => {
         createdAt: new Date('2026-12-20T12:00:00.000Z'),
         expiresAt: new Date('2026-12-27T12:00:00.000Z'),
       }),
+      token: 'signed-session-token',
     });
     const authStartUseCase = {
       execute: jest.fn().mockResolvedValue(output),
+    };
+    const authEndUseCase = {
+      execute: jest.fn().mockResolvedValue(undefined),
     };
     const configService = {
       getOrThrow: jest.fn().mockReturnValue(NodeEnvironment.DEVELOPMENT),
@@ -35,7 +39,11 @@ describe('AuthController', () => {
     const httpResponse = {
       cookie: setCookie,
     } as unknown as Response;
-    const controller = new AuthController(authStartUseCase, configService);
+    const controller = new AuthController(
+      authStartUseCase,
+      authEndUseCase,
+      configService,
+    );
 
     const response = await controller.startAuth(
       {
@@ -50,7 +58,11 @@ describe('AuthController', () => {
       password: 'secret',
     });
     expect(response).toEqual({
-      data: { expiresAt: '2026-12-27T12:00:00.000Z' },
+      data: {
+        expiresAt: '2026-12-27T12:00:00.000Z',
+        token_type: 'Bearer',
+        token: 'raw-session-id',
+      },
     });
     expect(setCookie).toHaveBeenCalledWith('inkly_session', 'raw-session-id', {
       httpOnly: true,

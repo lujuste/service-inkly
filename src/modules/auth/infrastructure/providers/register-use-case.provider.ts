@@ -1,6 +1,7 @@
 import { RegisterUseCase } from '@modules/auth/application/ports/in/register.use-case';
 import { PasswordHasherPort } from '@modules/auth/application/ports/out/password-hasher.port';
 import { SessionIdGeneratorPort } from '@modules/auth/application/ports/out/session-id-generator.port';
+import { SessionTokenSignerPort } from '@modules/auth/application/ports/out/session-token-signer.port';
 import { SessionRepositoryPort } from '@modules/auth/application/ports/out/session.repository.port';
 import { UserRepositoryPort } from '@modules/auth/application/ports/out/user.repository.port';
 import { RegisterService } from '@modules/auth/application/services/register.service';
@@ -17,6 +18,7 @@ export const registerUseCaseProvider: Provider = {
     sessionIds: SessionIdGeneratorPort,
     clock: ClockPort,
     ids: IdGeneratorPort,
+    tokenSigner: SessionTokenSignerPort,
   ) =>
     new RegisterService(
       users,
@@ -25,6 +27,7 @@ export const registerUseCaseProvider: Provider = {
       sessionIds,
       clock,
       ids,
+      tokenSigner,
     ),
   inject: [
     UserRepositoryPort,
@@ -33,5 +36,6 @@ export const registerUseCaseProvider: Provider = {
     SessionIdGeneratorPort,
     ClockPort,
     IdGeneratorPort,
+    SessionTokenSignerPort,
   ],
 };

@@ -9,12 +9,14 @@ function setup(): {
   readonly users: Map<string, User>;
   readonly sessions: Map<string, Session>;
   readonly hashPassword: jest.Mock;
+  readonly signToken: jest.Mock;
 } {
   const users = new Map<string, User>();
   const sessions = new Map<string, Session>();
   const hashPassword = jest.fn((plainText: string) =>
     Promise.resolve(`hashed:${plainText}`),
   );
+  const signToken = jest.fn().mockReturnValue('signed-session-token');
 
   const service = new RegisterService(
     {
@@ -57,9 +59,13 @@ function setup(): {
     {
       generate: () => 'user-id',
     },
+    {
+      sign: signToken,
+      verify: jest.fn(),
+    },
   );
 
-  return { service, users, sessions, hashPassword };
+  return { service, users, sessions, hashPassword, signToken };
 }
 
 describe('RegisterService', () => {
@@ -70,12 +76,13 @@ describe('RegisterService', () => {
   };
 
   it('registers the user and creates an opaque server-side session', async () => {
-    const { service, users, sessions, hashPassword } = setup();
+    const { service, users, sessions, hashPassword, signToken } = setup();
 
     const output = await service.execute(input);
 
     expect(output).toBeInstanceOf(AuthenticatedSession);
     expect(output.id).toBe('raw-session-id');
+    expect(output.token).toBe('signed-session-token');
     expect(output.user).toMatchObject({
       id: 'user-id',
       name: 'Lucas Juste',
@@ -87,6 +94,12 @@ describe('RegisterService', () => {
       'hashed:secret-password',
     );
     expect(sessions.get('session-id-hash')?.userId).toBe('user-id');
+    expect(signToken).toHaveBeenCalledWith({
+      userId: 'user-id',
+      idHash: 'session-id-hash',
+      expiresAt: new Date('2026-12-27T12:00:00.000Z'),
+      channel: 'web',
+    });
   });
 
   it('never persists the raw session id', async () => {

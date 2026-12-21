@@ -34,9 +34,19 @@ export function clearAuthSessionCookie(
   );
 }
 
-export function readAuthSessionCookie(request: Request): string | undefined {
+export function readAuthToken(request: Request): string | undefined {
   const cookies = request.cookies as Record<string, unknown> | undefined;
-  console.log(cookies, 'COOKIES?>');
+  const authorization = request.headers['authorization'];
+  const xChannel = request.headers['x-channel'];
   const value = cookies?.[AUTH_SESSION_COOKIE_NAME];
+
+  if (typeof authorization === 'string' && xChannel === 'mobile-app') {
+    return authorization.startsWith('Bearer ')
+      ? authorization.slice('Bearer '.length)
+      : authorization;
+  }
+
   return typeof value === 'string' ? value : undefined;
 }
+
+export const readAuthSessionCookie = readAuthToken;

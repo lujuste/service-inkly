@@ -22,11 +22,15 @@ import {
 } from './infrastructure/providers/auth-persistence.providers';
 import { authEndUseCaseProvider } from './infrastructure/providers/auth-end-use-case.provider';
 import { AuthEndUseCase } from './application/ports/in/auth-end.use-case';
+import { sessionTokenSignerProvider } from './infrastructure/providers/jwt-token.provider';
+import { SessionTokenSignerPort } from './application/ports/out/session-token-signer.port';
+import { jwtTokenModule } from '@shared/config/jwt-token.config';
 
 @Module({
-  imports: [SharedModule, DynamoDbModule],
+  imports: [SharedModule, DynamoDbModule, jwtTokenModule],
   controllers: [RegisterController, AuthController],
   providers: [
+    sessionTokenSignerProvider,
     InMemoryUserRepository,
     InMemorySessionRepository,
     DynamoDbUserRepository,
@@ -46,6 +50,11 @@ import { AuthEndUseCase } from './application/ports/in/auth-end.use-case';
     authStartUseCaseProvider,
     authEndUseCaseProvider,
   ],
-  exports: [RegisterUseCase, AuthStartUseCase, AuthEndUseCase],
+  exports: [
+    RegisterUseCase,
+    AuthStartUseCase,
+    AuthEndUseCase,
+    SessionTokenSignerPort,
+  ],
 })
 export class AuthModule {}

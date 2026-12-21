@@ -6,6 +6,7 @@ import { SessionRepositoryPort } from '@modules/auth/application/ports/out/sessi
 import { UserRepositoryPort } from '@modules/auth/application/ports/out/user.repository.port';
 import { AuthStartService } from '@modules/auth/application/services/auth-start.service';
 import { ClockPort } from '@shared/application/ports/clock.port';
+import { SessionTokenSignerPort } from '@modules/auth/application/ports/out/session-token-signer.port';
 
 export const authStartUseCaseProvider: Provider = {
   provide: AuthStartUseCase,
@@ -15,12 +16,22 @@ export const authStartUseCaseProvider: Provider = {
     passwordHasher: PasswordHasherPort,
     sessionIds: SessionIdGeneratorPort,
     clock: ClockPort,
-  ) => new AuthStartService(users, sessions, passwordHasher, sessionIds, clock),
+    tokenSigner: SessionTokenSignerPort,
+  ) =>
+    new AuthStartService(
+      users,
+      sessions,
+      passwordHasher,
+      sessionIds,
+      clock,
+      tokenSigner,
+    ),
   inject: [
     UserRepositoryPort,
     SessionRepositoryPort,
     PasswordHasherPort,
     SessionIdGeneratorPort,
     ClockPort,
+    SessionTokenSignerPort,
   ],
 };
