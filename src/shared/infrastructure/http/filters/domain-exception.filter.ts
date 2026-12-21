@@ -5,7 +5,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { DomainError } from '../../../domain/errors/domain.error';
+import { DomainError } from '@shared/domain/errors/domain.error';
 import { ErrorResponseDto } from '../dtos/error-response.dto';
 
 @Catch(DomainError)

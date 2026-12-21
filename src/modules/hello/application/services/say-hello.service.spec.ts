@@ -1,3 +1,4 @@
+import { Greeting } from '@modules/hello/domain/entities/greeting.entity';
 import { SayHelloService } from './say-hello.service';
 
 describe('SayHelloService', () => {
@@ -13,12 +14,11 @@ describe('SayHelloService', () => {
 
     const result = await service.execute({ name: '  Lucas   Juste  ' });
 
-    expect(result).toEqual({
-      id: 'hello-id',
-      recipient: 'Lucas Juste',
-      message: 'Olá, Lucas Juste!',
-      createdAt: now,
-    });
+    expect(result).toBeInstanceOf(Greeting);
+    expect(result.id).toBe('hello-id');
+    expect(result.recipient.value).toBe('Lucas Juste');
+    expect(result.message).toBe('Olá, Lucas Juste!');
+    expect(result.createdAt).toEqual(now);
     expect(clock.now).toHaveBeenCalledTimes(1);
     expect(idGenerator.generate).toHaveBeenCalledTimes(1);
   });
@@ -31,7 +31,8 @@ describe('SayHelloService', () => {
 
     const result = await service.execute({});
 
-    expect(result.recipient).toBe('Mundo');
+    expect(result).toBeInstanceOf(Greeting);
+    expect(result.recipient.value).toBe('Mundo');
     expect(result.message).toBe('Olá, Mundo!');
   });
 
