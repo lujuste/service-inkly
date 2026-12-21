@@ -40,7 +40,7 @@ export class DynamoDbUserRepository implements UserRepositoryPort {
       }),
     );
 
-    if (emailLookup.Item === undefined) {
+    if (!emailLookup.Item) {
       return null;
     }
 
@@ -54,7 +54,7 @@ export class DynamoDbUserRepository implements UserRepositoryPort {
       }),
     );
 
-    if (userProfile.Item === undefined) {
+    if (!userProfile.Item) {
       throw new InvalidDynamoDbItemError(
         `USER#${userId}`,
         'an existing user profile',

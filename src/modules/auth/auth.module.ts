@@ -20,6 +20,8 @@ import {
   sessionRepositoryProvider,
   userRepositoryProvider,
 } from './infrastructure/providers/auth-persistence.providers';
+import { authEndUseCaseProvider } from './infrastructure/providers/auth-end-use-case.provider';
+import { AuthEndUseCase } from './application/ports/in/auth-end.use-case';
 
 @Module({
   imports: [SharedModule, DynamoDbModule],
@@ -42,7 +44,8 @@ import {
     },
     registerUseCaseProvider,
     authStartUseCaseProvider,
+    authEndUseCaseProvider,
   ],
-  exports: [RegisterUseCase, AuthStartUseCase],
+  exports: [RegisterUseCase, AuthStartUseCase, AuthEndUseCase],
 })
 export class AuthModule {}
