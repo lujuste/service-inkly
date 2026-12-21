@@ -24,6 +24,11 @@ export enum AppStage {
   PROD = 'prod',
 }
 
+export enum PersistenceDriver {
+  MEMORY = 'memory',
+  DYNAMODB = 'dynamodb',
+}
+
 class EnvironmentVariables {
   @IsEnum(NodeEnvironment)
   NODE_ENV: NodeEnvironment = NodeEnvironment.DEVELOPMENT;
@@ -42,6 +47,24 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   AWS_PROFILE?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  AWS_ACCESS_KEY_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  AWS_SECRET_ACCESS_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  AWS_SESSION_TOKEN?: string;
+
+  @IsEnum(PersistenceDriver)
+  PERSISTENCE_DRIVER: PersistenceDriver = PersistenceDriver.MEMORY;
 
   @IsString()
   @Length(3, 255)
@@ -102,9 +125,27 @@ export function validateEnvironment(
     );
   }
 
+  validateAwsCredentials(validatedEnvironment);
   validateDeploymentTarget(validatedEnvironment);
 
   return validatedEnvironment;
+}
+
+function validateAwsCredentials(environment: EnvironmentVariables): void {
+  const hasAccessKey = environment.AWS_ACCESS_KEY_ID !== undefined;
+  const hasSecretKey = environment.AWS_SECRET_ACCESS_KEY !== undefined;
+
+  if (hasAccessKey !== hasSecretKey) {
+    throw new Error(
+      'Invalid environment configuration: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be provided together',
+    );
+  }
+
+  if (environment.AWS_SESSION_TOKEN !== undefined && !hasAccessKey) {
+    throw new Error(
+      'Invalid environment configuration: AWS_SESSION_TOKEN requires AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY',
+    );
+  }
 }
 
 function formatValidationErrors(errors: ValidationError[]): string {
@@ -140,6 +181,15 @@ function validateDeploymentTarget(environment: EnvironmentVariables): void {
   if (!isProduction && environment.APP_STAGE === AppStage.PROD) {
     throw new Error(
       'Invalid environment configuration: APP_STAGE=prod requires NODE_ENV=production',
+    );
+  }
+
+  if (
+    isProduction &&
+    environment.PERSISTENCE_DRIVER !== PersistenceDriver.DYNAMODB
+  ) {
+    throw new Error(
+      'Invalid environment configuration: NODE_ENV=production requires PERSISTENCE_DRIVER=dynamodb',
     );
   }
 }

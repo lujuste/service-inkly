@@ -95,6 +95,7 @@
       "shared/application/**/*.ts",
       "shared/helpers/**/*.ts",
       "shared/infrastructure/adapters/**/*.ts",
+      "shared/infrastructure/database/**/*.ts",
       "shared/infrastructure/http/pipes/**/*.ts",
       "!**/*.spec.ts",
       "!**/*.dto.ts",

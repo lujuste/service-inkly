@@ -1,6 +1,7 @@
 import {
   AppStage,
   NodeEnvironment,
+  PersistenceDriver,
   validateEnvironment,
 } from './environment.validation';
 
@@ -17,6 +18,55 @@ describe('validateEnvironment', () => {
     expect(environment.AWS_REGION).toBe('us-east-1');
     expect(environment.DYNAMODB_AUTH_TABLE_NAME).toBe('inkly_DEV');
     expect(environment.AWS_PROFILE).toBeUndefined();
+    expect(environment.PERSISTENCE_DRIVER).toBe(PersistenceDriver.MEMORY);
+  });
+
+  it('accepts a complete temporary AWS credential set', () => {
+    const environment = validateEnvironment({
+      NODE_ENV: NodeEnvironment.DEVELOPMENT,
+      APP_STAGE: AppStage.DEV,
+      AWS_REGION: 'us-east-1',
+      DYNAMODB_AUTH_TABLE_NAME: 'inkly_DEV',
+      PERSISTENCE_DRIVER: PersistenceDriver.DYNAMODB,
+      AWS_ACCESS_KEY_ID: 'test-access-key-id',
+      AWS_SECRET_ACCESS_KEY: 'test-secret-access-key',
+      AWS_SESSION_TOKEN: 'test-session-token',
+    });
+
+    expect(environment.AWS_ACCESS_KEY_ID).toBe('test-access-key-id');
+    expect(environment.AWS_SECRET_ACCESS_KEY).toBe('test-secret-access-key');
+    expect(environment.AWS_SESSION_TOKEN).toBe('test-session-token');
+  });
+
+  it.each([
+    [{ AWS_ACCESS_KEY_ID: 'test-access-key-id' }],
+    [{ AWS_SECRET_ACCESS_KEY: 'test-secret-access-key' }],
+  ])('requires the access key and secret as a pair', (credentials) => {
+    expect(() =>
+      validateEnvironment({
+        NODE_ENV: NodeEnvironment.DEVELOPMENT,
+        APP_STAGE: AppStage.DEV,
+        AWS_REGION: 'us-east-1',
+        DYNAMODB_AUTH_TABLE_NAME: 'inkly_DEV',
+        ...credentials,
+      }),
+    ).toThrow(
+      'AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be provided together',
+    );
+  });
+
+  it('rejects a session token without its credential pair', () => {
+    expect(() =>
+      validateEnvironment({
+        NODE_ENV: NodeEnvironment.DEVELOPMENT,
+        APP_STAGE: AppStage.DEV,
+        AWS_REGION: 'us-east-1',
+        DYNAMODB_AUTH_TABLE_NAME: 'inkly_DEV',
+        AWS_SESSION_TOKEN: 'test-session-token',
+      }),
+    ).toThrow(
+      'AWS_SESSION_TOKEN requires AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY',
+    );
   });
 
   it('accepts the production DynamoDB target', () => {
@@ -25,10 +75,12 @@ describe('validateEnvironment', () => {
       APP_STAGE: AppStage.PROD,
       AWS_REGION: 'us-east-1',
       DYNAMODB_AUTH_TABLE_NAME: 'inkly_PROD',
+      PERSISTENCE_DRIVER: PersistenceDriver.DYNAMODB,
     });
 
     expect(environment.APP_STAGE).toBe(AppStage.PROD);
     expect(environment.DYNAMODB_AUTH_TABLE_NAME).toBe('inkly_PROD');
+    expect(environment.PERSISTENCE_DRIVER).toBe(PersistenceDriver.DYNAMODB);
   });
 
   it('converts numeric values loaded from dotenv', () => {
@@ -101,6 +153,30 @@ describe('validateEnvironment', () => {
         DYNAMODB_AUTH_TABLE_NAME: 'inkly_DEV',
       }),
     ).toThrow('NODE_ENV=production requires APP_STAGE=prod');
+  });
+
+  it('prevents production from using volatile persistence', () => {
+    expect(() =>
+      validateEnvironment({
+        NODE_ENV: NodeEnvironment.PRODUCTION,
+        APP_STAGE: AppStage.PROD,
+        AWS_REGION: 'us-east-1',
+        DYNAMODB_AUTH_TABLE_NAME: 'inkly_PROD',
+        PERSISTENCE_DRIVER: PersistenceDriver.MEMORY,
+      }),
+    ).toThrow('NODE_ENV=production requires PERSISTENCE_DRIVER=dynamodb');
+  });
+
+  it('rejects an unsupported persistence driver', () => {
+    expect(() =>
+      validateEnvironment({
+        NODE_ENV: NodeEnvironment.DEVELOPMENT,
+        APP_STAGE: AppStage.DEV,
+        AWS_REGION: 'us-east-1',
+        DYNAMODB_AUTH_TABLE_NAME: 'inkly_DEV',
+        PERSISTENCE_DRIVER: 'unsupported',
+      }),
+    ).toThrow('PERSISTENCE_DRIVER must be one of the following values');
   });
 
   it('rejects an invalid DynamoDB table name', () => {

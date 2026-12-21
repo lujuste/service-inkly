@@ -1,32 +1,37 @@
 import { Module } from '@nestjs/common';
 import { SharedModule } from '@shared/shared.module';
+import { DynamoDbModule } from '@shared/infrastructure/database/dynamodb/dynamodb.module';
 import { AuthStartUseCase } from './application/ports/in/auth-start.use-case';
 import { RegisterUseCase } from './application/ports/in/register.use-case';
 import { PasswordHasherPort } from './application/ports/out/password-hasher.port';
 import { SessionIdGeneratorPort } from './application/ports/out/session-id-generator.port';
-import { SessionRepositoryPort } from './application/ports/out/session.repository.port';
-import { UserRepositoryPort } from './application/ports/out/user.repository.port';
 import { Argon2PasswordHasherAdapter } from './infrastructure/adapters/out/cryptography/argon2-password-hasher.adapter';
 import { CryptoSessionIdGeneratorAdapter } from './infrastructure/adapters/out/cryptography/crypto-session-id-generator.adapter';
 import { InMemorySessionRepository } from './infrastructure/adapters/out/persistence/in-memory-session.repository';
 import { InMemoryUserRepository } from './infrastructure/adapters/out/persistence/in-memory-user.repository';
+import { DynamoDbSessionRepository } from './infrastructure/adapters/out/persistence/dynamodb/dynamodb-session.repository';
+import { DynamoDbUserRepository } from './infrastructure/adapters/out/persistence/dynamodb/dynamodb-user.repository';
 import { AuthController } from './infrastructure/adapters/http/auth-start.controller';
 import { RegisterController } from './infrastructure/adapters/http/register.controller';
 import { authStartUseCaseProvider } from './infrastructure/providers/auth-start-use-case.provider';
 import { registerUseCaseProvider } from './infrastructure/providers/register-use-case.provider';
+import {
+  authDynamoDbTableNameProvider,
+  sessionRepositoryProvider,
+  userRepositoryProvider,
+} from './infrastructure/providers/auth-persistence.providers';
 
 @Module({
-  imports: [SharedModule],
+  imports: [SharedModule, DynamoDbModule],
   controllers: [RegisterController, AuthController],
   providers: [
-    {
-      provide: UserRepositoryPort,
-      useClass: InMemoryUserRepository,
-    },
-    {
-      provide: SessionRepositoryPort,
-      useClass: InMemorySessionRepository,
-    },
+    InMemoryUserRepository,
+    InMemorySessionRepository,
+    DynamoDbUserRepository,
+    DynamoDbSessionRepository,
+    authDynamoDbTableNameProvider,
+    userRepositoryProvider,
+    sessionRepositoryProvider,
     {
       provide: PasswordHasherPort,
       useClass: Argon2PasswordHasherAdapter,

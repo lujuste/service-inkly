@@ -1,6 +1,8 @@
 import { SessionRepositoryPort } from '@modules/auth/application/ports/out/session.repository.port';
 import type { Session } from '@modules/auth/domain/entities/session.entity';
+import { Injectable } from '@nestjs/common';
 
+@Injectable()
 export class InMemorySessionRepository implements SessionRepositoryPort {
   private readonly sessionsByIdHash = new Map<string, Session>();
 

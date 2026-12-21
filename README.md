@@ -28,18 +28,25 @@ desenvolvimento, a configuração esperada para o DynamoDB é:
 ```dotenv
 APP_STAGE=dev
 AWS_REGION=us-east-1
-AWS_PROFILE=inkly-dev
 DYNAMODB_AUTH_TABLE_NAME=inkly_DEV
+PERSISTENCE_DRIVER=memory
 ```
 
-O profile identifica a sessão SSO local e não contém credenciais. Nunca salve
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` ou `AWS_SESSION_TOKEN` nos arquivos
-do projeto.
+Use `PERSISTENCE_DRIVER=memory` enquanto o processo local não possuir uma
+identidade AWS. Quando houver credenciais temporárias, um profile separado ou
+uma IAM Role no ambiente de execução, altere para
+`PERSISTENCE_DRIVER=dynamodb`. Nunca salve `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY` ou `AWS_SESSION_TOKEN` nos arquivos do projeto.
+
+Para testar o adapter real localmente, siga o guia
+[Acesso local ao DynamoDB](docs/aws-local-dynamodb.md). As credenciais devem
+existir apenas em `.env.development.local`, que é ignorado pelo Git.
 
 Em produção, use `.env.production.example` apenas como referência e forneça
 as variáveis pela plataforma. A validação impede `development` de acessar uma
 tabela `_PROD` e exige `NODE_ENV=production`, `APP_STAGE=prod` e uma tabela com
-sufixo `_PROD` em conjunto.
+sufixo `_PROD` em conjunto. Produção também exige
+`PERSISTENCE_DRIVER=dynamodb`.
 
 ```bash
 # desenvolvimento com recarregamento automático

@@ -6,6 +6,7 @@ import { dynamodbConfig } from '@shared/config/dynamodb.config';
 import { getEnvironmentFilePaths } from '@shared/config/environment-files';
 import { validateEnvironment } from '@shared/config/environment.validation';
 import { httpClientConfig } from '@shared/config/http-client.config';
+import { persistenceConfig } from '@shared/config/persistence.config';
 import { AuthModule } from '@modules/auth/auth.module';
 
 @Module({
@@ -14,7 +15,7 @@ import { AuthModule } from '@modules/auth/auth.module';
       isGlobal: true,
       cache: true,
       envFilePath: getEnvironmentFilePaths(),
-      load: [appConfig, httpClientConfig, dynamodbConfig],
+      load: [appConfig, httpClientConfig, dynamodbConfig, persistenceConfig],
       validate: validateEnvironment,
     }),
     HelloModule,
