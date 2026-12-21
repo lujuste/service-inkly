@@ -16,6 +16,31 @@ cp .env.example .env
 
 ## Execução
 
+Crie a configuração local a partir do exemplo:
+
+```bash
+cp .env.example .env.development.local
+```
+
+O Nest carrega primeiro `.env.<NODE_ENV>.local` e usa `.env` como fallback. Em
+desenvolvimento, a configuração esperada para o DynamoDB é:
+
+```dotenv
+APP_STAGE=dev
+AWS_REGION=us-east-1
+AWS_PROFILE=inkly-dev
+DYNAMODB_AUTH_TABLE_NAME=inkly_DEV
+```
+
+O profile identifica a sessão SSO local e não contém credenciais. Nunca salve
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` ou `AWS_SESSION_TOKEN` nos arquivos
+do projeto.
+
+Em produção, use `.env.production.example` apenas como referência e forneça
+as variáveis pela plataforma. A validação impede `development` de acessar uma
+tabela `_PROD` e exige `NODE_ENV=production`, `APP_STAGE=prod` e uma tabela com
+sufixo `_PROD` em conjunto.
+
 ```bash
 # desenvolvimento com recarregamento automático
 pnpm start:dev
