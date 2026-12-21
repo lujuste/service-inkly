@@ -261,7 +261,7 @@ client compartilhado:
 ```text
 Application service
     ↓ depende de
-Port específico do módulo (ex.: AuthProviderPort)
+Port específico do módulo (ex.: UserRepositoryPort)
     ↓ implementado por
 Adapter externo do módulo
     ↓ usa

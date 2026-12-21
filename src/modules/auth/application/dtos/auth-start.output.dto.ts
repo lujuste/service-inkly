@@ -1,4 +1,6 @@
 export interface AuthStartOutputDto {
-  readonly accessToken: string;
-  readonly refreshToken: string;
+  readonly session: {
+    readonly id: string;
+    readonly expiresAt: Date;
+  };
 }
