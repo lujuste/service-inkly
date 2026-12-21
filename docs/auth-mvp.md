@@ -40,6 +40,10 @@ anterior sujeita a corrida.
 - `SessionIdGeneratorPort`: geração do ID opaco e de seu hash;
 - `ClockPort` e `IdGeneratorPort`: relógio e identidade determinísticos em teste.
 
-Os adapters DynamoDB, Argon2 e gerador criptográfico serão ligados a esses
-contratos no `AuthModule`. Enquanto eles não existirem, o módulo não registra
-controller nem providers de autenticação, portanto nenhuma rota auth é exposta.
+Nesta fase, `UserRepositoryPort` e `SessionRepositoryPort` usam adapters em
+memória. O hash de senha usa Argon2id e o ID opaco usa `node:crypto`. O
+`AuthModule` liga esses adapters ao `RegisterService` e ao `AuthStartService`,
+expondo `POST /auth/register` e `POST /auth/start`.
+
+Os adapters DynamoDB substituirão os repositórios em memória no `AuthModule`
+sem alterar o domínio, o caso de uso ou o controller.

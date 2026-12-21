@@ -1,4 +1,4 @@
-import type { SayHelloOutputDto } from '@modules/hello/application/dtos/say-hello.output.dto';
+import type { Greeting } from '@modules/hello/domain/entities/greeting.entity';
 
 export class HelloResponseDto {
   private constructor(
@@ -8,12 +8,12 @@ export class HelloResponseDto {
     public readonly createdAt: string,
   ) {}
 
-  static from(output: SayHelloOutputDto): HelloResponseDto {
+  static from(greeting: Greeting): HelloResponseDto {
     return new HelloResponseDto(
-      output.id,
-      output.recipient,
-      output.message,
-      output.createdAt.toISOString(),
+      greeting.id,
+      greeting.recipient.value,
+      greeting.message,
+      greeting.createdAt.toISOString(),
     );
   }
 }

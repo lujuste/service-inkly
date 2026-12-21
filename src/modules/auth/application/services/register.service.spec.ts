@@ -1,3 +1,4 @@
+import { AuthenticatedSession } from '@modules/auth/domain/entities/authenticated-session.entity';
 import type { Session } from '@modules/auth/domain/entities/session.entity';
 import type { User } from '@modules/auth/domain/entities/user.entity';
 import { EmailAlreadyInUseError } from '@modules/auth/domain/errors/email-already-in-use.error';
@@ -73,17 +74,14 @@ describe('RegisterService', () => {
 
     const output = await service.execute(input);
 
-    expect(output).toEqual({
-      user: {
-        id: 'user-id',
-        name: 'Lucas Juste',
-        email: 'lucas@example.com',
-      },
-      session: {
-        id: 'raw-session-id',
-        expiresAt: new Date('2026-12-27T12:00:00.000Z'),
-      },
+    expect(output).toBeInstanceOf(AuthenticatedSession);
+    expect(output.id).toBe('raw-session-id');
+    expect(output.user).toMatchObject({
+      id: 'user-id',
+      name: 'Lucas Juste',
+      email: 'lucas@example.com',
     });
+    expect(output.expiresAt).toEqual(new Date('2026-12-27T12:00:00.000Z'));
     expect(hashPassword).toHaveBeenCalledWith('secret-password');
     expect(users.get('lucas@example.com')?.passwordHash).toBe(
       'hashed:secret-password',

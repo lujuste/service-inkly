@@ -1,9 +1,9 @@
-import type { AuthStartOutputDto } from '@modules/auth/application/dtos/auth-start.output.dto';
+import type { AuthenticatedSession } from '@modules/auth/domain/entities/authenticated-session.entity';
 
 export class AuthStartResponseDto {
   private constructor(public readonly expiresAt: string) {}
 
-  static from(output: AuthStartOutputDto): AuthStartResponseDto {
-    return new AuthStartResponseDto(output.session.expiresAt.toISOString());
+  static from(session: AuthenticatedSession): AuthStartResponseDto {
+    return new AuthStartResponseDto(session.expiresAt.toISOString());
   }
 }

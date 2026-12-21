@@ -12,8 +12,8 @@ export class HelloController {
   async sayHello(
     @Query() query: HelloQueryDto,
   ): Promise<ApiResponseDto<HelloResponseDto>> {
-    const output = await this.sayHelloUseCase.execute({ name: query.name });
+    const greeting = await this.sayHelloUseCase.execute({ name: query.name });
 
-    return ApiResponseDto.success(HelloResponseDto.from(output));
+    return ApiResponseDto.success(HelloResponseDto.from(greeting));
   }
 }

@@ -1,10 +1,10 @@
 import { ClockPort } from '@shared/application/ports/clock.port';
 import { IdGeneratorPort } from '@shared/application/ports/id-generator.port';
+import { AuthenticatedSession } from '@modules/auth/domain/entities/authenticated-session.entity';
 import { Session } from '@modules/auth/domain/entities/session.entity';
 import { User } from '@modules/auth/domain/entities/user.entity';
 import { EmailAlreadyInUseError } from '@modules/auth/domain/errors/email-already-in-use.error';
 import type { RegisterInputDto } from '../dtos/register.input.dto';
-import type { RegisterOutputDto } from '../dtos/register.output.dto';
 import { RegisterUseCase } from '../ports/in/register.use-case';
 import { PasswordHasherPort } from '../ports/out/password-hasher.port';
 import { SessionIdGeneratorPort } from '../ports/out/session-id-generator.port';
@@ -24,7 +24,7 @@ export class RegisterService implements RegisterUseCase {
     private readonly sessionTtlMs: number = DEFAULT_SESSION_TTL_MS,
   ) {}
 
-  async execute(input: RegisterInputDto): Promise<RegisterOutputDto> {
+  async execute(input: RegisterInputDto): Promise<AuthenticatedSession> {
     const email = User.normalizeEmail(input.email);
     const userAlreadyExists = (await this.users.findByEmail(email)) !== null;
     if (userAlreadyExists) {
@@ -52,16 +52,10 @@ export class RegisterService implements RegisterUseCase {
 
     await this.sessions.save(session);
 
-    return {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      },
-      session: {
-        id: generatedSessionId.id,
-        expiresAt: session.expiresAt,
-      },
-    };
+    return AuthenticatedSession.create({
+      id: generatedSessionId.id,
+      user,
+      session,
+    });
   }
 }

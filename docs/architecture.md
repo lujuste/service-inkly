@@ -67,7 +67,7 @@ em vez de funcionar apenas como contêineres de dados.
 Orquestra os casos de uso. Pode depender do domínio, mas não conhece nenhuma
 implementação de infraestrutura.
 
-- **dtos**: entradas e saídas dos casos de uso, independentes do transporte;
+- **dtos**: entradas dos casos de uso, independentes do transporte;
 - **ports/in**: contratos oferecidos pela aplicação aos adapters de entrada;
 - **ports/out**: dependências de que os casos de uso precisam, como repository,
   clock, fila, storage ou cliente externo;
@@ -78,6 +78,10 @@ Um service de aplicação deve representar uma ação de negócio, por exemplo
 `CreateUserService` ou `SayHelloService`, e implementar um port de entrada. Ele
 não deve se transformar em uma classe genérica com todos os comportamentos da
 feature.
+
+Por convenção deste projeto, um use case ou application service retorna uma
+entidade de domínio. O adapter de entrada transforma essa entidade em um DTO do
+protocolo; a entidade nunca é serializada diretamente na resposta.
 
 ### `infrastructure`
 
@@ -138,7 +142,7 @@ Port de saída (quando necessário)
     ↓
 Adapter de saída (banco, API, fila, configuração...)
     ↓ retorna dados para o caso de uso
-Application output
+Entidade de domínio
     ↓ presenter mapeia para HTTP response DTO
 HTTP response
 ```
@@ -161,6 +165,7 @@ Regras adicionais:
 - Não usar caminhos que atravessem a estrutura interna de outro módulo. Quando
   dois módulos precisarem colaborar, expor um port público ou evento.
 - Não importar um adapter concreto em um service de aplicação.
+- Não retornar response DTO a partir de use cases ou application services.
 - Não devolver entidades de domínio diretamente pelo controller.
 - Não lançar exceções HTTP no domínio ou na aplicação. A infraestrutura traduz
   erros de domínio/aplicação para o protocolo apropriado.
