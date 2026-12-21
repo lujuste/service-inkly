@@ -1,8 +1,17 @@
-import type { Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import type { AuthenticatedSession } from '@modules/auth/domain/entities/authenticated-session.entity';
 import { NodeEnvironment } from '@shared/config/environment.validation';
 
 export const AUTH_SESSION_COOKIE_NAME = 'inkly_session';
+
+function baseCookieOptions(environment: NodeEnvironment): CookieOptions {
+  return {
+    httpOnly: true,
+    secure: environment === NodeEnvironment.PRODUCTION,
+    sameSite: 'lax',
+    path: '/',
+  };
+}
 
 export function setAuthSessionCookie(
   response: Response,
@@ -10,10 +19,24 @@ export function setAuthSessionCookie(
   environment: NodeEnvironment,
 ): void {
   response.cookie(AUTH_SESSION_COOKIE_NAME, session.id, {
-    httpOnly: true,
-    secure: environment === NodeEnvironment.PRODUCTION,
-    sameSite: 'lax',
-    path: '/',
+    ...baseCookieOptions(environment),
     expires: session.expiresAt,
   });
+}
+
+export function clearAuthSessionCookie(
+  response: Response,
+  environment: NodeEnvironment,
+): void {
+  response.clearCookie(
+    AUTH_SESSION_COOKIE_NAME,
+    baseCookieOptions(environment),
+  );
+}
+
+export function readAuthSessionCookie(request: Request): string | undefined {
+  const cookies = request.cookies as Record<string, unknown> | undefined;
+  console.log(cookies, 'COOKIES?>');
+  const value = cookies?.[AUTH_SESSION_COOKIE_NAME];
+  return typeof value === 'string' ? value : undefined;
 }
