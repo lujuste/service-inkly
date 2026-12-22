@@ -41,9 +41,8 @@ export function readAuthToken(request: Request): string | undefined {
   const value = cookies?.[AUTH_SESSION_COOKIE_NAME];
 
   if (typeof authorization === 'string' && xChannel === 'mobile-app') {
-    return authorization.startsWith('Bearer ')
-      ? authorization.slice('Bearer '.length)
-      : authorization;
+    const bearerToken = /^Bearer\s+(.+)$/i.exec(authorization)?.[1]?.trim();
+    return bearerToken?.length ? bearerToken : undefined;
   }
 
   return typeof value === 'string' ? value : undefined;

@@ -41,6 +41,7 @@ function setup(options: SetupOptions = {}): {
   const signToken = jest.fn().mockReturnValue('signed-session-token');
   const service = new AuthStartService(
     {
+      findById: () => Promise.resolve(user),
       findByEmail,
       create: () => Promise.resolve(),
     },

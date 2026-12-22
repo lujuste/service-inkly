@@ -1,14 +1,13 @@
 import {
   CanActivate,
   ExecutionContext,
-  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { SessionIdGeneratorPort } from '@modules/auth/application/ports/out/session-id-generator.port';
 import { SessionRepositoryPort } from '@modules/auth/application/ports/out/session.repository.port';
 import {
-  SESSION_TOKEN_SIGNER_PORT,
-  type SessionTokenSignerPort,
+  SessionTokenSignerPort,
   type SessionTokenChannel,
 } from '@modules/auth/application/ports/out/session-token-signer.port';
 import { readAuthToken } from '@modules/auth/infrastructure/adapters/http/set-auth-session-cookie';
@@ -17,9 +16,9 @@ import type { AuthenticatedRequest } from '../dtos/authenticated-request';
 @Injectable()
 export class AuthSessionGuard implements CanActivate {
   constructor(
-    @Inject(SESSION_TOKEN_SIGNER_PORT)
     private readonly signer: SessionTokenSignerPort,
     private readonly sessions: SessionRepositoryPort,
+    private readonly sessionIds: SessionIdGeneratorPort,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -33,6 +32,7 @@ export class AuthSessionGuard implements CanActivate {
 
     let idHash: string;
     let channel: SessionTokenChannel;
+    let mobileUserId: string | undefined;
 
     if (isMobile) {
       // Mobile: token é JWT assinado (já sem "Bearer ").
@@ -44,11 +44,16 @@ export class AuthSessionGuard implements CanActivate {
         throw new UnauthorizedException('Invalid or expired session token');
       }
 
+      if (payload.channel !== 'mobile-app') {
+        throw new UnauthorizedException('Invalid session token channel');
+      }
+
       idHash = payload.idHash;
-      channel = payload.channel;
+      mobileUserId = payload.userId;
+      channel = 'mobile-app';
     } else {
-      // Web: cookie HttpOnly carrega o id opaco (idHash direto).
-      idHash = token;
+      // Web: o cookie contém o ID opaco; somente o hash é persistido.
+      idHash = this.sessionIds.hash(token);
       channel = 'web';
     }
 
@@ -58,6 +63,10 @@ export class AuthSessionGuard implements CanActivate {
 
     if (!session) {
       throw new UnauthorizedException('Session revoked');
+    }
+
+    if (mobileUserId !== undefined && mobileUserId !== session.userId) {
+      throw new UnauthorizedException('Invalid session token subject');
     }
 
     if (session.expiresAt.getTime() <= Date.now()) {

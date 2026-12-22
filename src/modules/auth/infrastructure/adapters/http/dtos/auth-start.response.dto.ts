@@ -11,7 +11,7 @@ export class AuthStartResponseDto {
     return new AuthStartResponseDto(
       session.expiresAt.toISOString(),
       'Bearer',
-      session.id,
+      session.token,
     );
   }
 }

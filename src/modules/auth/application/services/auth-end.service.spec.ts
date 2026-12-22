@@ -1,49 +1,37 @@
 import type { SessionRepositoryPort } from '../ports/out/session.repository.port';
-import type { SessionIdGeneratorPort } from '../ports/out/session-id-generator.port';
 import { AuthEndService } from './auth-end.service';
 
 function setup(): {
   readonly service: AuthEndService;
   readonly deleteByIdHash: jest.Mock;
-  readonly hashSessionId: jest.Mock;
 } {
   const deleteByIdHash = jest.fn().mockResolvedValue(undefined);
-  const hashSessionId = jest
-    .fn((sessionId: string) => `hash-of:${sessionId}`)
-    .mockName('hashSessionId');
   const sessions: SessionRepositoryPort = {
     save: jest.fn(),
     findByIdHash: jest.fn(),
     deleteByIdHash,
   };
-  const sessionIds: SessionIdGeneratorPort = {
-    generate: jest.fn(),
-    hash: hashSessionId,
-  };
 
   return {
-    service: new AuthEndService(sessions, sessionIds),
+    service: new AuthEndService(sessions),
     deleteByIdHash,
-    hashSessionId,
   };
 }
 
 describe('AuthEndService', () => {
-  it('hashes the opaque session id and deletes the persisted session', async () => {
-    const { service, deleteByIdHash, hashSessionId } = setup();
+  it('deletes the validated persisted session hash', async () => {
+    const { service, deleteByIdHash } = setup();
 
-    await service.execute({ idHash: 'raw-session-id' });
+    await service.execute({ idHash: 'session-id-hash' });
 
-    expect(hashSessionId).toHaveBeenCalledWith('raw-session-id');
-    expect(deleteByIdHash).toHaveBeenCalledWith('hash-of:raw-session-id');
+    expect(deleteByIdHash).toHaveBeenCalledWith('session-id-hash');
   });
 
-  it('does nothing when the session id is empty', async () => {
-    const { service, deleteByIdHash, hashSessionId } = setup();
+  it('does nothing when the session hash is empty', async () => {
+    const { service, deleteByIdHash } = setup();
 
     await expect(service.execute({ idHash: '' })).resolves.toBeUndefined();
 
-    expect(hashSessionId).not.toHaveBeenCalled();
     expect(deleteByIdHash).not.toHaveBeenCalled();
   });
 
@@ -52,7 +40,7 @@ describe('AuthEndService', () => {
     const error = new Error('DynamoDB unavailable');
     deleteByIdHash.mockRejectedValueOnce(error);
 
-    await expect(service.execute({ idHash: 'raw-session-id' })).rejects.toBe(
+    await expect(service.execute({ idHash: 'session-id-hash' })).rejects.toBe(
       error,
     );
   });

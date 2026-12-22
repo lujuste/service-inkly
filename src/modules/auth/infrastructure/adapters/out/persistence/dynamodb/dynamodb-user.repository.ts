@@ -30,6 +30,28 @@ export class DynamoDbUserRepository implements UserRepositoryPort {
     private readonly tableName: string,
   ) {}
 
+  async findById(userId: string): Promise<User | null> {
+    const userProfile = await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: this.userProfileKey(userId),
+        ConsistentRead: false,
+      }),
+    );
+
+    if (!userProfile.Item) {
+      return null;
+    }
+
+    const user = this.toDomain(userProfile.Item);
+
+    if (user.id !== userId) {
+      throw new InvalidDynamoDbItemError('id', `the literal ${userId}`);
+    }
+
+    return user;
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     const normalizedEmail = User.normalizeEmail(email);
     const emailLookup = await this.client.send(

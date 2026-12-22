@@ -1,12 +1,14 @@
 import { type ArgumentsHost, HttpStatus } from '@nestjs/common';
 import { EmailAlreadyInUseError } from '@modules/auth/domain/errors/email-already-in-use.error';
 import { InvalidCredentialsError } from '@modules/auth/domain/errors/invalid-credentials.error';
+import { UserNotFoundError } from '@modules/auth/domain/errors/user-not-found.error';
 import { AuthExceptionFilter } from './auth-exception.filter';
 
 describe('AuthExceptionFilter', () => {
   it.each([
     [new InvalidCredentialsError(), HttpStatus.UNAUTHORIZED],
     [new EmailAlreadyInUseError(), HttpStatus.CONFLICT],
+    [new UserNotFoundError(), HttpStatus.NOT_FOUND],
   ])('maps %s to its HTTP status', (error, expectedStatus) => {
     const json = jest.fn();
     const status = jest.fn().mockReturnValue({ json });

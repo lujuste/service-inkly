@@ -6,7 +6,7 @@ interface CreateAuthenticatedSessionProps {
   readonly id: string;
   readonly user: User;
   readonly session: Session;
-  readonly token?: string;
+  readonly token: string;
 }
 
 export class AuthenticatedSession {
@@ -22,8 +22,8 @@ export class AuthenticatedSession {
       throw new InvalidAuthenticatedSessionError('id');
     }
 
-    if (!props.token) {
-      throw new InvalidAuthenticatedSessionError('userId');
+    if (props.token.trim().length === 0) {
+      throw new InvalidAuthenticatedSessionError('token');
     }
 
     if (props.session.userId !== props.user.id) {

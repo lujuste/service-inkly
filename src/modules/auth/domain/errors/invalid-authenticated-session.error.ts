@@ -1,6 +1,6 @@
 import { DomainError } from '@shared/domain/errors/domain.error';
 
-export type InvalidAuthenticatedSessionField = 'id' | 'userId';
+export type InvalidAuthenticatedSessionField = 'id' | 'token' | 'userId';
 
 export class InvalidAuthenticatedSessionError extends DomainError {
   constructor(field: InvalidAuthenticatedSessionField) {

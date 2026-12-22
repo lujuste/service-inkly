@@ -20,6 +20,10 @@ function setup(): {
 
   const service = new RegisterService(
     {
+      findById: (userId) =>
+        Promise.resolve(
+          [...users.values()].find((user) => user.id === userId) ?? null,
+        ),
       findByEmail: (email) => Promise.resolve(users.get(email) ?? null),
       create: (user) => {
         if (users.has(user.email)) {
