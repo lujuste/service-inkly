@@ -105,6 +105,12 @@ class EnvironmentVariables {
   @IsInt()
   @Min(1)
   HTTP_CLIENT_MAX_BODY_LENGTH_BYTES: number = 10_485_760;
+
+  @Type(() => String)
+  @IsString()
+  @IsNotEmpty()
+  @Length(32, 512)
+  JWT_SECRET: string = 'default_jwt_secret';
 }
 
 export function validateEnvironment(

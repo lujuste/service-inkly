@@ -31,9 +31,11 @@ describe('AuthenticatedSession', () => {
       id: 'raw-session-id',
       user,
       session,
+      token: 'signed-session-token',
     });
 
     expect(authenticatedSession.id).toBe('raw-session-id');
+    expect(authenticatedSession.token).toBe('signed-session-token');
     expect(authenticatedSession.user).toBe(user);
     expect(authenticatedSession.expiresAt).toEqual(session.expiresAt);
     expect(authenticatedSession.expiresAt).not.toBe(session.expiresAt);
@@ -46,6 +48,18 @@ describe('AuthenticatedSession', () => {
         id: '   ',
         user: createUser(),
         session: createSession(),
+        token: 'signed-session-token',
+      }),
+    ).toThrow(InvalidAuthenticatedSessionError);
+  });
+
+  it('rejects an empty signed token', () => {
+    expect(() =>
+      AuthenticatedSession.create({
+        id: 'raw-session-id',
+        user: createUser(),
+        session: createSession(),
+        token: '   ',
       }),
     ).toThrow(InvalidAuthenticatedSessionError);
   });
@@ -56,6 +70,7 @@ describe('AuthenticatedSession', () => {
         id: 'raw-session-id',
         user: createUser(),
         session: createSession('another-user-id'),
+        token: 'signed-session-token',
       }),
     ).toThrow(InvalidAuthenticatedSessionError);
   });

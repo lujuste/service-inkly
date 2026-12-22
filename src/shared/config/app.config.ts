@@ -6,6 +6,7 @@ export interface AppConfig {
   readonly environment: NodeEnvironment;
   readonly port: number;
   readonly apiPrefix: string;
+  readonly jwtSecret: string;
 }
 
 export const appConfig = registerAs('app', (): AppConfig => ({
@@ -15,4 +16,5 @@ export const appConfig = registerAs('app', (): AppConfig => ({
     NodeEnvironment.DEVELOPMENT,
   port: Number(process.env.PORT ?? 3000),
   apiPrefix: process.env.API_PREFIX ?? 'api/v1',
+  jwtSecret: process.env.JWT_SECRET as string,
 }));

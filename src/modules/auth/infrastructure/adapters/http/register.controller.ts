@@ -1,4 +1,11 @@
-import { Body, Controller, Post, Res, UseFilters } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Headers,
+  Post,
+  Res,
+  UseFilters,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
 import { RegisterUseCase } from '@modules/auth/application/ports/in/register.use-case';
@@ -12,6 +19,7 @@ import {
 import { RegisterResponseDto } from './dtos/register.response.dto';
 import { AuthExceptionFilter } from './filters/auth-exception.filter';
 import { setAuthSessionCookie } from './set-auth-session-cookie';
+import { resolveAuthChannel } from './resolve-auth-channel';
 
 @Controller('auth')
 @UseFilters(AuthExceptionFilter)
@@ -26,12 +34,19 @@ export class RegisterController {
     @Body(new ZodValidationPipe(registerRequestSchema))
     body: RegisterRequestDto,
     @Res({ passthrough: true }) response: Response,
+    @Headers('x-channel') channelHeader?: string,
   ): Promise<ApiResponseDto<RegisterResponseDto>> {
-    const authenticatedSession = await this.registerUseCase.execute(body);
+    const channel = resolveAuthChannel(channelHeader);
+    const authenticatedSession = await this.registerUseCase.execute({
+      ...body,
+      channel,
+    });
     const environment =
       this.configService.getOrThrow<NodeEnvironment>('app.environment');
 
-    setAuthSessionCookie(response, authenticatedSession, environment);
+    if (channel === 'web') {
+      setAuthSessionCookie(response, authenticatedSession, environment);
+    }
 
     return ApiResponseDto.success(
       RegisterResponseDto.from(authenticatedSession),

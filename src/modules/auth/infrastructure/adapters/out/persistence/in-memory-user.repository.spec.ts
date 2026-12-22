@@ -24,6 +24,21 @@ describe('InMemoryUserRepository', () => {
     );
   });
 
+  it('stores and finds a user by id', async () => {
+    const repository = new InMemoryUserRepository();
+    const user = createUser();
+
+    await repository.create(user);
+
+    await expect(repository.findById('user-id')).resolves.toBe(user);
+  });
+
+  it('returns null when the user id does not exist', async () => {
+    const repository = new InMemoryUserRepository();
+
+    await expect(repository.findById('missing-user-id')).resolves.toBeNull();
+  });
+
   it('returns null when the email is not registered', async () => {
     const repository = new InMemoryUserRepository();
 

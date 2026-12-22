@@ -1,4 +1,5 @@
 export interface AuthStartInputDto {
-  readonly email: string;
-  readonly password: string;
+  email: string;
+  password: string;
+  channel?: 'web' | 'mobile-app';
 }

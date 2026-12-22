@@ -36,6 +36,43 @@ function setup(): {
 }
 
 describe('DynamoDbUserRepository', () => {
+  it('finds a user profile directly by id', async () => {
+    const { repository, send } = setup();
+    send.mockResolvedValueOnce({
+      Item: {
+        pk: 'USER#user-id',
+        sk: 'PROFILE',
+        entityType: 'USER',
+        id: 'user-id',
+        name: 'Lucas',
+        email: 'lucas@example.com',
+        passwordHash: 'password-hash',
+        createdAt: '2026-12-20T12:00:00.000Z',
+      },
+    });
+
+    await expect(repository.findById('user-id')).resolves.toMatchObject({
+      id: 'user-id',
+      email: 'lucas@example.com',
+    });
+
+    const command = send.mock.calls[0][0] as GetCommand;
+    expect(command).toBeInstanceOf(GetCommand);
+    expect(command.input).toEqual({
+      TableName: TABLE_NAME,
+      Key: { pk: 'USER#user-id', sk: 'PROFILE' },
+      ConsistentRead: false,
+    });
+  });
+
+  it('returns null when the user id does not exist', async () => {
+    const { repository, send } = setup();
+    send.mockResolvedValueOnce({});
+
+    await expect(repository.findById('missing-user-id')).resolves.toBeNull();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it('finds a user through the normalized email marker', async () => {
     const { repository, send } = setup();
     send

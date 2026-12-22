@@ -9,6 +9,10 @@ import { RegisterUseCase } from '../ports/in/register.use-case';
 import { PasswordHasherPort } from '../ports/out/password-hasher.port';
 import { SessionIdGeneratorPort } from '../ports/out/session-id-generator.port';
 import { SessionRepositoryPort } from '../ports/out/session.repository.port';
+import {
+  type SessionTokenSignerPort,
+  type SessionTokenChannel,
+} from '../ports/out/session-token-signer.port';
 import { UserRepositoryPort } from '../ports/out/user.repository.port';
 
 const DEFAULT_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
@@ -21,6 +25,7 @@ export class RegisterService implements RegisterUseCase {
     private readonly sessionIds: SessionIdGeneratorPort,
     private readonly clock: ClockPort,
     private readonly ids: IdGeneratorPort,
+    private readonly tokenSigner: SessionTokenSignerPort,
     private readonly sessionTtlMs: number = DEFAULT_SESSION_TTL_MS,
   ) {}
 
@@ -52,10 +57,21 @@ export class RegisterService implements RegisterUseCase {
 
     await this.sessions.save(session);
 
+    const channel: SessionTokenChannel =
+      input.channel === 'mobile-app' ? 'mobile-app' : 'web';
+
+    const token = this.tokenSigner.sign({
+      userId: user.id,
+      idHash: session.idHash,
+      expiresAt: session.expiresAt,
+      channel,
+    });
+
     return AuthenticatedSession.create({
       id: generatedSessionId.id,
       user,
       session,
+      token,
     });
   }
 }

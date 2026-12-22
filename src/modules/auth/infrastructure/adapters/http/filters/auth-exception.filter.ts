@@ -7,20 +7,19 @@ import {
 import type { Request, Response } from 'express';
 import { EmailAlreadyInUseError } from '@modules/auth/domain/errors/email-already-in-use.error';
 import { InvalidCredentialsError } from '@modules/auth/domain/errors/invalid-credentials.error';
+import { UserNotFoundError } from '@modules/auth/domain/errors/user-not-found.error';
 import { ErrorResponseDto } from '@shared/infrastructure/http/dtos/error-response.dto';
 
-type AuthHttpError = EmailAlreadyInUseError | InvalidCredentialsError;
+type AuthHttpError =
+  EmailAlreadyInUseError | InvalidCredentialsError | UserNotFoundError;
 
-@Catch(EmailAlreadyInUseError, InvalidCredentialsError)
+@Catch(EmailAlreadyInUseError, InvalidCredentialsError, UserNotFoundError)
 export class AuthExceptionFilter implements ExceptionFilter<AuthHttpError> {
   catch(exception: AuthHttpError, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
-    const statusCode =
-      exception instanceof InvalidCredentialsError
-        ? HttpStatus.UNAUTHORIZED
-        : HttpStatus.CONFLICT;
+    const statusCode = this.statusFor(exception);
 
     response
       .status(statusCode)
@@ -33,5 +32,17 @@ export class AuthExceptionFilter implements ExceptionFilter<AuthHttpError> {
           request.url,
         ),
       );
+  }
+
+  private statusFor(exception: AuthHttpError): HttpStatus {
+    if (exception instanceof InvalidCredentialsError) {
+      return HttpStatus.UNAUTHORIZED;
+    }
+
+    if (exception instanceof UserNotFoundError) {
+      return HttpStatus.NOT_FOUND;
+    }
+
+    return HttpStatus.CONFLICT;
   }
 }
