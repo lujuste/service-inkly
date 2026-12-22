@@ -24,6 +24,7 @@ function createAuthenticatedSession(): AuthenticatedSession {
       createdAt: new Date('2026-12-20T12:00:00.000Z'),
       expiresAt: new Date('2026-12-27T12:00:00.000Z'),
     }),
+    token: 'signed-session-token',
   });
 }
 
@@ -49,7 +50,10 @@ describe('RegisterController', () => {
 
     const result = await controller.register(input, response);
 
-    expect(registerUseCase.execute).toHaveBeenCalledWith(input);
+    expect(registerUseCase.execute).toHaveBeenCalledWith({
+      ...input,
+      channel: 'web',
+    });
     expect(setCookie).toHaveBeenCalledWith('inkly_session', 'raw-session-id', {
       httpOnly: true,
       secure: false,
@@ -67,6 +71,8 @@ describe('RegisterController', () => {
         session: {
           expiresAt: '2026-12-27T12:00:00.000Z',
         },
+        token_type: 'Bearer',
+        token: 'signed-session-token',
       },
     });
     expect(JSON.stringify(result)).not.toContain('password-hash');
@@ -101,5 +107,33 @@ describe('RegisterController', () => {
       'raw-session-id',
       expect.objectContaining({ secure: true }),
     );
+  });
+
+  it('returns a signed token without setting a cookie for mobile', async () => {
+    const registerUseCase = {
+      execute: jest.fn().mockResolvedValue(createAuthenticatedSession()),
+    };
+    const controller = new RegisterController(registerUseCase, {
+      getOrThrow: jest.fn().mockReturnValue(NodeEnvironment.DEVELOPMENT),
+    } as unknown as ConfigService);
+    const setCookie = jest.fn();
+    const input = {
+      name: 'Lucas',
+      email: 'lucas@example.com',
+      password: 'password',
+    };
+
+    const result = await controller.register(
+      input,
+      { cookie: setCookie } as unknown as Response,
+      'mobile-app',
+    );
+
+    expect(registerUseCase.execute).toHaveBeenCalledWith({
+      ...input,
+      channel: 'mobile-app',
+    });
+    expect(result.data.token).toBe('signed-session-token');
+    expect(setCookie).not.toHaveBeenCalled();
   });
 });

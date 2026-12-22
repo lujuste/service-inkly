@@ -14,6 +14,8 @@ export class RegisterResponseDto {
   private constructor(
     public readonly user: RegisteredUserResponse,
     public readonly session: RegisteredSessionResponse,
+    public readonly token_type: string,
+    public readonly token: string,
   ) {}
 
   static from(authenticatedSession: AuthenticatedSession): RegisterResponseDto {
@@ -26,6 +28,8 @@ export class RegisterResponseDto {
       {
         expiresAt: authenticatedSession.expiresAt.toISOString(),
       },
+      'Bearer',
+      authenticatedSession.token,
     );
   }
 }
